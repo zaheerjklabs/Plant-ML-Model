@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Plant Moisture &amp; Disease Detector</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <main class="container">
+    <header class="header">
+      <div class="badge-pill">Deep Learning Vision · MobileNetV3-Small</div>
+      <h1>Plant Moisture &amp; Disease Detector</h1>
+      <p class="subtitle">
+        Upload a plant leaf image to predict whether <strong>moisturization</strong> is present
+        and whether <strong>disease</strong> is detected.
+      </p>
+    </header>
+
+    <section class="workspace">
+      <div class="panel upload-panel">
+        <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Upload plant image">
+          <input id="fileInput" type="file" accept="image/*" hidden />
+          <div id="dropzoneEmpty" class="dropzone-empty">
+            <div class="upload-icon" aria-hidden="true">🌿</div>
+            <p class="drop-title">Drop a plant image here</p>
+            <p class="drop-hint">or <span class="browse-link">browse files</span> (PNG, JPG, WEBP)</p>
+          </div>
+          <div id="previewContainer" class="preview-container hidden">
+            <img id="previewImage" alt="Selected plant preview" />
+            <span id="fileNameLabel" class="file-name"></span>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button id="analyzeBtn" class="btn btn-primary" type="button" disabled>
+            Analyze Plant Image
+          </button>
+          <button id="clearBtn" class="btn btn-secondary hidden" type="button">
+            Clear
+          </button>
+        </div>
+
+        <div id="samplesSection" class="samples-section hidden">
+          <p class="samples-title">Or test with a sample leaf:</p>
+          <div id="samplesGrid" class="samples-grid"></div>
+        </div>
+      </div>
+
+      <div class="panel results-panel">
+        <div class="results-header">
+          <h2>Prediction Results</h2>
+          <span id="statusTag" class="status-tag status-idle">Waiting for image</span>
+        </div>
+
+        <div id="errorBox" class="error-box hidden" role="alert"></div>
+
+        <div class="cards-stack">
+          <article id="moistureCard" class="result-card">
+            <div class="card-top">
+              <div>
+                <span class="card-kicker">Hydration Check</span>
+                <h3>Moisturization</h3>
+              </div>
+              <span id="moistureBadge" class="result-badge badge-neutral">—</span>
+            </div>
+            <p id="moistureText" class="result-desc">Upload an image to inspect leaf moisture.</p>
+            <div class="meter-row">
+              <div class="meter-track">
+                <div id="moistureBar" class="meter-fill" style="width: 0%"></div>
+              </div>
+              <span id="moistureProb" class="meter-value">0.0%</span>
+            </div>
+          </article>
+
+          <article id="diseaseCard" class="result-card">
+            <div class="card-top">
+              <div>
+                <span class="card-kicker">Health Check</span>
+                <h3>Plant Disease</h3>
+              </div>
+              <span id="diseaseBadge" class="result-badge badge-neutral">—</span>
+            </div>
+            <p id="diseaseText" class="result-desc">Upload an image to check for leaf disease.</p>
+            <div class="meter-row">
+              <div class="meter-track">
+                <div id="diseaseBar" class="meter-fill" style="width: 0%"></div>
+              </div>
+              <span id="diseaseProb" class="meter-value">0.0%</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
