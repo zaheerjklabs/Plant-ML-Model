@@ -120,3 +120,19 @@ def load_image_tensor(image_path: str) -> torch.Tensor:
     """Load an image file as a normalized (1, 3, H, W) tensor."""
     image = Image.open(image_path).convert("RGB")
     return EVAL_TRANSFORM(image).unsqueeze(0)
+
+
+def export_onnx(model_path: str = "plant_model.pth", onnx_path: str = "plant_model.onnx") -> None:
+    """Export trained PlantNet weights to a standalone ONNX file for lightweight serving."""
+    model = load_model(model_path, torch.device("cpu"))
+    dummy = torch.randn(1, 3, IMAGE_SIZE, IMAGE_SIZE)
+    torch.onnx.export(
+        model,
+        dummy,
+        onnx_path,
+        input_names=["input"],
+        output_names=["logits"],
+        dynamic_axes={"input": {0: "batch"}, "logits": {0: "batch"}},
+        opset_version=17,
+        dynamo=False,
+    )

@@ -11,12 +11,14 @@ A fast PyTorch transfer-learning model (`PlantNet` built on `MobileNetV3-Small`)
 - **Data augmentation & best-checkpoint saving** (`AdamW` differential LR, `CosineAnnealingLR`, accuracy & F1 tracking)
 
 ## Files
-- `model.py` — `PlantNet` (`MobileNetV3-Small` dual-head architecture) + TTA inference helpers
-- `dataset.py` — `PlantImageDataset` CSV loader + 160x160 realistic synthetic leaf generator
-- `train.py` — Training loop with augmentation, `BCEWithLogitsLoss`, `AdamW`, F1 evaluation, and best-model saving
-- `predict.py` — Single-image (or demo sample) CLI inference script
-- `app.py` — FastAPI backend serving `/` and `/api/predict`, `/api/samples`, `/api/health`
+- `app.py` & `inference.py` — FastAPI backend powered by `onnxruntime` + `plant_model.onnx` (lightweight for Vercel serverless deployment)
 - `static/` — Web frontend (`index.html`, `style.css`, `app.js`)
+- `model.py` — `PlantNet` (`MobileNetV3-Small` dual-head architecture) + ONNX export helper
+- `dataset.py` — `PlantImageDataset` CSV loader + 160x160 realistic synthetic leaf generator
+- `train.py` — Training loop with augmentation, `BCEWithLogitsLoss`, `AdamW`, F1 evaluation, and ONNX export
+- `predict.py` — Single-image (or demo sample) CLI inference script
+- `requirements.txt` — Lightweight runtime dependencies (`fastapi`, `onnxruntime`, `pillow`, `numpy`)
+- `requirements-train.txt` — Local training dependencies (`torch`, `torchvision`, `onnx`)
 
 ## Quick Start
 

@@ -7,7 +7,7 @@ import torch.nn as nn
 from torch.utils.data import DataLoader
 
 from dataset import PlantImageDataset, ensure_sample_dataset, load_samples_from_csv
-from model import EVAL_TRANSFORM, PlantNet, build_train_transform
+from model import EVAL_TRANSFORM, PlantNet, build_train_transform, export_onnx
 
 
 def _binary_metrics(preds: torch.Tensor, targets: torch.Tensor) -> tuple[float, float]:
@@ -141,6 +141,13 @@ def train(
         f"val_disease_acc={best_metrics['disease_acc']:.2%}, "
         f"val_loss={best_metrics['loss']:.4f})"
     )
+
+    onnx_path = model_path.rsplit(".", 1)[0] + ".onnx"
+    try:
+        export_onnx(model_path=model_path, onnx_path=onnx_path)
+        print(f"Exported ONNX model to {onnx_path}")
+    except Exception as exc:
+        print(f"Skipped ONNX export ({exc})")
 
 
 if __name__ == "__main__":

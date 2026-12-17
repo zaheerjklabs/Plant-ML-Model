@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+data/
+plant_model.pth
+train.py
+dataset.py
+model.py
+predict.py
+requirements-train.txt
+README.md
+LICENSE

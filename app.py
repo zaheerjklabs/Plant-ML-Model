@@ -1,4 +1,4 @@
-"""FastAPI backend for plant moisturization and disease prediction."""
+"""FastAPI backend for plant moisturization and disease prediction (ONNX Runtime)."""
 
 from contextlib import asynccontextmanager
 from io import BytesIO
@@ -8,38 +8,37 @@ from typing import Optional
 from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
+import onnxruntime as ort
 from PIL import Image, UnidentifiedImageError
-import torch
 import uvicorn
 
-from model import SimplePlantCNN, load_model, predict_pil_image
+from inference import load_onnx_session, predict_pil_image_onnx
 
 BASE_DIR = Path(__file__).resolve().parent
-MODEL_PATH = BASE_DIR / "plant_model.pth"
+MODEL_PATH = BASE_DIR / "plant_model.onnx"
 STATIC_DIR = BASE_DIR / "static"
 SAMPLES_DIR = BASE_DIR / "data" / "images"
 
-_device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-_model: Optional[SimplePlantCNN] = None
+_session: Optional[ort.InferenceSession] = None
 
 
-def get_model() -> SimplePlantCNN:
-    """Return the loaded SimplePlantCNN instance, loading from disk if needed."""
-    global _model
-    if _model is None:
+def get_session() -> ort.InferenceSession:
+    """Return the loaded ONNX Runtime session, loading from disk if needed."""
+    global _session
+    if _session is None:
         if not MODEL_PATH.exists():
             raise HTTPException(
                 status_code=503,
-                detail="Trained model weights (plant_model.pth) not found. Run 'python train.py' first.",
+                detail="ONNX model (plant_model.onnx) not found.",
             )
-        _model = load_model(str(MODEL_PATH), _device)
-    return _model
+        _session = load_onnx_session(str(MODEL_PATH))
+    return _session
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     if MODEL_PATH.exists():
-        get_model()
+        get_session()
     yield
 
 
@@ -66,9 +65,9 @@ async def health() -> dict:
     """Health check endpoint reporting model readiness."""
     return {
         "status": "ok",
-        "model": "PlantNet (MobileNetV3-Small)",
-        "model_loaded": _model is not None or MODEL_PATH.exists(),
-        "device": str(_device),
+        "model": "PlantNet (MobileNetV3-Small ONNX)",
+        "model_loaded": _session is not None or MODEL_PATH.exists(),
+        "runtime": "onnxruntime",
     }
 
 
@@ -107,8 +106,8 @@ async def predict(file: UploadFile = File(...)) -> dict:
     except (UnidentifiedImageError, OSError):
         raise HTTPException(status_code=400, detail="Invalid image file. Please upload a PNG or JPG image.")
 
-    model = get_model()
-    result = predict_pil_image(model, image, _device)
+    session = get_session()
+    result = predict_pil_image_onnx(session, image)
 
     return {
         "filename": file.filename or "uploaded_image",
